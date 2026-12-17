@@ -74,3 +74,12 @@ test("a remote target whose OS is not known yet hides the write items", () => {
 test("a remote macOS target keeps the write items", () => {
   assert.deepEqual(labels({ ...base, on: "mac", platform: "macos" }), [...COPY, ...CHANGE]);
 });
+
+test("a local macOS target gets Reveal in Finder after Open in Default App", () => {
+  const open = fileMenuItems({ ...base, platform: "macos" }).filter((i) => i.group === "open");
+  assert.deepEqual(open.map((i) => [i.label, i.command]),
+    [["Open in Default App", "my-files.open-default"], ["Reveal in Finder", "my-files.reveal"]]);
+});
+test("a remote macOS target hides Reveal in Finder", () => {
+  assert.ok(!labels({ ...base, on: "mac", platform: "macos" }).includes("Reveal in Finder"));
+});

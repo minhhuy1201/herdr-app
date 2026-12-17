@@ -32,3 +32,10 @@
 - **Decision:** `better-sidebar` carries `views/traffic-lights.js` (`headerInset`) and its use in `views/lists.js` and `views/spaces.js`, restored from the Mac's live copy that the first sync overwrote.
 - **Reason:** on macOS the traffic lights sit at the window's top-left; without the inset the sidebar header overlaps them. Other platforms get the plain padding.
 - **Changes:** ticket 01 assumed the repo was ahead of the live folder for every mod; for `better-sidebar` the live Mac copy was ahead.
+
+## 2026-12-17 - keep "Reveal in Finder" on macOS
+
+- **Decided by:** user (said it is a macOS-specific setup)
+- **Decision:** The File menu shows "Reveal in Finder" on macOS only (`revealCommand`, `open -R`); other platforms show no item. Restored from the Mac's live copy.
+- **Reason:** the person uses it on the Mac; the first sync had overwritten it.
+- **Changes:** commit 2a36d63 and `docs/specs/file-menu.md` dropped Reveal in File Manager on every platform; this restores it for macOS only.

@@ -5,7 +5,7 @@ import { spaces, panes, focused, exec, run, readTextFile, watchFolder, theme, se
 import { fileKind, isMarkdown } from "./file-kind.js";
 import { viewerTabs, decide, sync, normalisePath } from "./viewer-tabs.js";
 import { relativePath, validateName, duplicateName, renameSelection, moveTreePath, parentOf, baseName } from "./names.js";
-import { openDefaultCommand, newItemCommand, renameCommand, duplicateCommand, trashCommand, platformOf } from "./commands.js";
+import { openDefaultCommand, revealCommand, newItemCommand, renameCommand, duplicateCommand, trashCommand, platformOf } from "./commands.js";
 
 // The panels share data in one VM, but their host tasks belong to separate copies.
 const scans = globalThis[Symbol.for("herdr.repoStatus.v2")] ??= new Map();
@@ -124,6 +124,7 @@ export default class Files extends View {
       cx.write_to_clipboard(name === "copy-path" ? target.path : relativePath(target.root, target.path));
       notify({ title: "Copied path", level: "info" });
     } else if (name === "open-default") this.launch(openDefaultCommand(target.platform, target.path), target.on, cx);
+    else if (name === "reveal") { const c = revealCommand(target.platform, target.path); if (c) this.launch(c, target.on, cx); }
     else if (name === "trash") this.askTrash(target);
     else if (name === "trash-confirmed") this.trash(cx);
     // The rest act on the tree shown when the menu opened.

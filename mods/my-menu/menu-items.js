@@ -9,7 +9,8 @@ export function fileMenuItems(target) {
   const { dir, isRoot, open, on, platform } = target;
   const local = !on;
   const unix = platform === "linux" || platform === "macos";
-  const launch = local ? [item("open", "Open in Default App", "open-default")] : [];
+  const reveal = platform === "macos" ? [item("open", "Reveal in Finder", "reveal")] : [];
+  const launch = local ? [item("open", "Open in Default App", "open-default"), ...reveal] : [];
   const make = dir && unix ? [item("new", "New File…", "new-file"), item("new", "New Folder…", "new-folder")] : [];
   const copy = [item("copy", "Copy Path", "copy-path"), item("copy", "Copy Relative Path", "copy-relative-path")];
   const change = !isRoot && unix ? [item("change", "Rename…", "rename"), item("change", "Duplicate", "duplicate"), item("change", "Move to Trash", "trash")] : [];
