@@ -96,6 +96,15 @@ echo '{bad' > "$work/live/settings.json"
 run Linux; rc=$?
 [ "$rc" -ne 0 ] && [ "$(cat "$work/live/keys.json")" = '{"global":{"old":"1"}}' ]; check "invalid live settings: stops, nothing written" $?
 
+# Git-ignored files in mod folders are neither deployed nor listed as stale
+new_fixture
+(cd "$work/repo" && git init -q && echo 'mods/my-tabs/gen.d.ts' > .gitignore)
+echo 'repo generated' > "$work/repo/mods/my-tabs/gen.d.ts"
+echo 'live generated' > "$work/live/mods/my-tabs/gen.d.ts"
+run Linux; rc=$?
+[ "$rc" -eq 0 ] && [ "$(cat "$work/live/mods/my-tabs/gen.d.ts")" = "live generated" ]; check "ignored file: not overwritten" $?
+! grep -q 'gen.d.ts' "$work/out"; check "ignored file: not reported" $?
+
 # Reverse mode
 new_fixture
 echo '{"global":{"edited":"1"}}' > "$work/live/keys.json"

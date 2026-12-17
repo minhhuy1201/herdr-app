@@ -39,3 +39,10 @@
 - **Decision:** The File menu shows "Reveal in Finder" on macOS only (`revealCommand`, `open -R`); other platforms show no item. Restored from the Mac's live copy.
 - **Reason:** the person uses it on the Mac; the first sync had overwritten it.
 - **Changes:** commit 2a36d63 and `docs/specs/file-menu.md` dropped Reveal in File Manager on every platform; this restores it for macOS only.
+
+## 2026-12-17 - every cloned_from names 0.1.21, my-tabs included
+
+- **Decided by:** user (asked to do all tickets), applied in ticket 04
+- **Decision:** `mods/my-tabs/mod.json` `cloned_from` is 0.1.21, like every other fork.
+- **Reason:** the baseline moved to `docs/upstream/0.1.21`, and the spec's Baseline line names 0.1.21 for every fork.
+- **Changes:** the ticket 03 entry's last sentence ("keeps `cloned_from` at 0.1.13").

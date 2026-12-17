@@ -144,7 +144,7 @@ export const gitMethods = {
 
     const root = top.stdout.trim();
     const git = (args) => this.git(args, root, on);
-    this.watch(root, cx);
+    this.watch(root, on, cx);
     const dirtyAtStart = this.dirtyAt;
     const scan = await repoStatus(root, on, request, cx, () => this.isCurrent(context));
     if (!scan) {
@@ -195,8 +195,8 @@ export const gitMethods = {
   },
 
   // Remote repositories rely on the poll: watchFolder is local only.
-  watch(root, cx) {
-    if (this.on || this.watched === root) return;
+  watch(root, on, cx) {
+    if (on || this.watched === root) return;
     this.watchPending?.cancel();
     this.watched = root;
     cx.spawn(async (cx) => {

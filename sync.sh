@@ -54,18 +54,25 @@ copy_file() {
 back_up() {
   [ "$mode" = forward ] || return 0
   if [ -z "$backup" ]; then
-    backup="$live/backups/sync-$(date +%Y%m%d-%H%M%S)"
+    backup="$live/backups/sync-$(date +%Y%m%d-%H%M%S)-$$"
     mkdir -p "$backup"
   fi
   mkdir -p "$(dirname "$backup/$2")"
   cp -p "$1" "$backup/$2"
 }
 
-# Files under tracked mod folders: one relative path per line.
+# Files under tracked mod folders: one relative path per line. Paths the repo's
+# .gitignore ignores (Herdr's generated gpui-kit.d.ts, jsconfig.json) are skipped.
 list_files() {
   (cd "$1" && for d in $mod_names; do
     [ -d "mods/$d" ] && find "mods/$d" -type f ! -name .DS_Store
-  done | sort)
+  done | sort) > "$tmp/all-files"
+  if git -C "$repo" rev-parse --git-dir > /dev/null 2>&1; then
+    git -C "$repo" check-ignore --stdin < "$tmp/all-files" > "$tmp/ignored-files" || true
+    grep -vxF -f "$tmp/ignored-files" "$tmp/all-files" || true
+  else
+    cat "$tmp/all-files"
+  fi
 }
 
 mod_names=$(cd "$repo/mods" && for d in */; do printf '%s\n' "${d%/}"; done)
@@ -132,7 +139,7 @@ done < "$tmp/repo-files"
 list_files "$live" > "$tmp/live-files"
 first=1
 while IFS= read -r rel; do
-  [ -e "$repo/$rel" ] && continue
+  grep -qxF "$rel" "$tmp/repo-files" && continue
   [ "$first" = 1 ] && echo "live files the repo no longer has (not deleted):"
   first=0
   echo "  $rel"

@@ -25,7 +25,7 @@ Every fork follows Herdr **0.1.21**: each was ported up to it from the version i
 
 If Herdr renames a command or changes how an overlay opens, check these:
 
-- `keys.json`: `ctrl-shift-p` is `mod.open:my-palette` (Herdr's default is `app.palette`), and `ctrl-shift-k` is `mod.open:my-picker` (Herdr's default is `mod.open:picker`).
+- `keys.linux.json` and `keys.macos.json` (installed as `keys.json` by `sync.sh`): the palette key (`ctrl-shift-p` on Linux, `cmd-shift-p` on macOS) is `mod.open:my-palette` (Herdr's default is `app.palette`), and the picker key (`ctrl-shift-k` on Linux, `cmd-p` on macOS) is `mod.open:my-picker` (Herdr's default is `mod.open:picker`).
 - `mods/better-sidebar/views/spaces.js` `menu()`: right-clicking a space opens `my-menu` with `frame: "none"`.
 - `mods/my-tabs/main.js:104`: right-clicking a tab opens `my-menu` with `frame: "none"`.
 - `mods/my-files/main.js` `askTrash()`: opens `my-confirm` for Move to Trash.
@@ -83,8 +83,8 @@ These Herdr screens still use Herdr's own look. Nothing here replaces them:
 
 To go back to Herdr's version, point the caller back to Herdr's source, then delete the fork folder:
 
-- `my-palette`: in `keys.json`, set `ctrl-shift-p` to `app.palette`.
-- `my-picker`: in `keys.json`, set `ctrl-shift-k` to `mod.open:picker`. In `my-palette/main.js`, set the "Go to space or tab…" entry to `{ name: "picker" }`.
+- `my-palette`: in `keys.linux.json` and `keys.macos.json`, set the palette key to `app.palette`.
+- `my-picker`: in `keys.linux.json` and `keys.macos.json`, set the picker key to `mod.open:picker`. In `my-palette/main.js`, set the "Go to space or tab…" entry to `{ name: "picker" }`.
 - `my-menu`: remove `"terminal_menu"` from `layouts/better-main.json`. Set `mod: "menu"` in `my-tabs/main.js:104` and in `better-sidebar/views/spaces.js` `menu()`.
 - `my-confirm`: in `my-files/main.js` `askTrash()`, set `mod` to `confirm` and drop `frame`.
 - `my-status`: in `layouts/better-main.json`, set the status bar block's `mod` to `workspace-status`.
