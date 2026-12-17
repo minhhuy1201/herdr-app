@@ -25,3 +25,10 @@
 - **Decision:** `my-menu`, `my-picker`, `my-palette` and `my-status` take every upstream change from 0.1.13 to 0.1.21, so no change is left out in them. Two places differ from upstream on purpose, both already fork changes: `my-status` still runs `mod.open` for `my-palette` on click and reads the `mod.open:my-palette` binding (upstream runs `app.palette` and reads that binding); `my-palette` keeps its "Go to space or tab…" entry for `my-picker` and loads its search and command icons from its own folder, and drops the fork's fixed four-theme list in favour of upstream's light or dark theme list. `my-menu` keeps its `file` kind: its `my-files.*` commands choose their own icons and have no shortcut hints. The 0.1.19 look in `layouts/main.json` is not ported, as the spec says; its baseline copy is stored at 0.1.21 and `layouts/better-main.json` `cloned_from` says 0.1.21.
 - **Reason:** the spec's port rule; the layout is out of scope in the spec, but a baseline of 0.1.13 would keep a folder the person asked to remove.
 - **Changes:** none to the spec. Side effect: the next `git diff --no-index docs/upstream/0.1.21/layouts/main.json ~/.config/herdr-app/layouts/main.json` shows only changes after 0.1.21, so the 0.1.13 to 0.1.21 layout changes are no longer visible from the baseline. They are in Herdr's changelog.
+
+## 2026-12-17 - keep the Mac's traffic-lights inset in better-sidebar
+
+- **Decided by:** user (reported the overflow on the Mac), applied by the main session
+- **Decision:** `better-sidebar` carries `views/traffic-lights.js` (`headerInset`) and its use in `views/lists.js` and `views/spaces.js`, restored from the Mac's live copy that the first sync overwrote.
+- **Reason:** on macOS the traffic lights sit at the window's top-left; without the inset the sidebar header overlaps them. Other platforms get the plain padding.
+- **Changes:** ticket 01 assumed the repo was ahead of the live folder for every mod; for `better-sidebar` the live Mac copy was ahead.

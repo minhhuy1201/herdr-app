@@ -23,6 +23,7 @@ import { findNode } from "./find-node.js";
 import { TEXT, Icon, Badge, Rail } from "./ui.js";
 import { assign, nextSprite } from "./sprites.js";
 import { Sprite } from "./sprite-view.js";
+import { headerInset } from "./traffic-lights.js";
 
 const USUAL_BRANCHES = new Set(["main", "master"]);
 const rowHeight = ({ tree }) => (tree ? 28 : 30);
@@ -767,7 +768,7 @@ export class Spaces {
   header(t, collapsed) {
     return h_flex()
       .h(31)
-      .pl(16)
+      .pl(collapsed ? 16 : headerInset(window(), 16))
       .pr(10)
       .items_center()
       .justify_between()
