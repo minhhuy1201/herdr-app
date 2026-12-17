@@ -141,3 +141,11 @@ test("platformOf maps uname output; uname missing means Windows, an unreachable 
   assert.equal(platformOf({ error: "machine vps is unreachable" }), undefined);
   assert.equal(platformOf({ error: "timed out after 30000 ms" }), undefined);
 });
+
+import { revealCommand } from "../commands.js";
+
+test("reveal selects the item in Finder on macOS only", () => {
+  assert.deepEqual(revealCommand("macos", "/a b/é.md"), { cmd: "open", args: ["-R", "/a b/é.md"] });
+  assert.equal(revealCommand("linux", "/a"), null);
+  assert.equal(revealCommand("windows", "C:\\a"), null);
+});

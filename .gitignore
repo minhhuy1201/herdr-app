@@ -4,7 +4,10 @@
 !/docs/
 !/README.md
 !/GLOSSARY.md
-!/keys.json
+!/keys.macos.json
+!/keys.linux.json
+!/sync.sh
+!/tests/
 !/settings.json
 !/programs.json
 !/themes/

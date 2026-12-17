@@ -2,10 +2,11 @@
 // each space's tabs and agents under it, and Agents. With `combined: false` in the settings: the
 // two lists one above the other, as two blocks of this mod would draw them.
 import { v_flex, h_flex } from "gpui-base";
-import { agents, theme, setAgentOrder } from "herdr";
+import { agents, theme, setAgentOrder, window } from "herdr";
 import { Spaces } from "./spaces.js";
 import { Agents } from "./agents.js";
 import { TEXT, Badge, Rail } from "./ui.js";
+import { headerInset } from "./traffic-lights.js";
 
 const TABS = ["spaces", "agents"];
 
@@ -110,7 +111,8 @@ export class Lists {
         // The count badge the group headers use.
         .when(count !== null, (el) => el.child(Badge(count)));
     return h_flex()
-      .px(8)
+      .pl(headerInset(window(), 8))
+      .pr(8)
       .pt(6)
       .pb(6)
       .mb(4)

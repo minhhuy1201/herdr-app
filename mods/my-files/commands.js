@@ -9,6 +9,12 @@ export function openDefaultCommand(platform, path) {
   return { cmd: "xdg-open", args: [path] };
 }
 
+// Opens Finder with `path` selected. macOS only (this machine's local tweak); null elsewhere.
+// `path` is always absolute here, so `open` cannot read it as a flag.
+export function revealCommand(platform, path) {
+  return platform === "macos" ? { cmd: "open", args: ["-R", path] } : null;
+}
+
 // Makes a file or folder `name` inside `parent`. Paths are positional arguments so quotes and
 // leading dashes stay data. Refuses to overwrite: the check also covers a name that appeared
 // after validation, and noclobber makes the file create itself fail if it races.
