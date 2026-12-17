@@ -1,6 +1,7 @@
 // The mod's Git state: following the repository, changing the index, history,
 // commit and amend. The reads themselves are in git-reads.js.
-import { spaces, panes, focused, exec, watchFolder, shared, setShared } from "herdr";
+import { spaces, panes, focused, exec, watchFolder, shared, setShared, window } from "herdr";
+import { repoStatus } from "./scan.js";
 import {
   readStatus,
   readBranchAndRepo,
@@ -66,18 +67,31 @@ export const gitMethods = {
     return context === this.contextKey();
   },
 
-  refresh(cx) {
+  // `fresh`: the person or this panel changed the repository, so a scan older than now is not enough.
+  refresh(cx, { fresh = false } = {}) {
     if (this.loading || this.busy) return;
     const { cwd, on } = this.location();
     const context = this.contextKey();
-    if (context !== this.context) this.startNewContext(context);
+    const visiting = context !== this.context;
+    if (visiting) this.startNewContext(context);
     if (!cwd) return;
 
+    const now = Date.now();
+    if (this.catchUp && !this.dirtyAt) this.dirtyAt = now + 1;
+    const request = {
+      after: visiting || fresh ? now + 1 : this.dirtyAt || (this.lastStatus ?? -1) + 1,
+      visiting,
+      urgent: visiting || fresh || this.catchUp,
+      allowInactive: visiting || fresh,
+    };
+    this.catchUp = false;
+    // Held until a scan reports its own back-off; a scan skipped for a background window retries on refocus.
+    this.pollAt = this.watchAt = now + this.pollMs;
     this.loading = true;
     cx.notify();
     cx.spawn(async (cx) => {
       try {
-        await this.readRepository(cwd, on, context, cx);
+        await this.readRepository(cwd, on, context, cx, request);
       } catch (error) {
         if (this.isCurrent(context)) this.error = error.message;
       } finally {
@@ -100,7 +114,12 @@ export const gitMethods = {
     this.selection = null;
     this.error = null;
     this.note = null;
+    this.watchPending?.cancel();
+    this.watchPending = null;
     this.watched = null;
+    this.dirtyAt = 0;
+    this.catchUp = false;
+    this.lastStatus = undefined;
     this.resetCommits();
     if (this.input) {
       this.message = "";
@@ -113,7 +132,7 @@ export const gitMethods = {
     }
   },
 
-  async readRepository(cwd, on, context, cx) {
+  async readRepository(cwd, on, context, cx, request) {
     const top = await this.git(["rev-parse", "--show-toplevel"], cwd, on);
     if (!this.isCurrent(context)) return;
     if (top.code !== 0) {
@@ -125,10 +144,24 @@ export const gitMethods = {
 
     const root = top.stdout.trim();
     const git = (args) => this.git(args, root, on);
-    const status = await readStatus(git);
-    if (!this.isCurrent(context)) return;
-    this.storeStatus(root, on, status);
     this.watch(root, cx);
+    const dirtyAtStart = this.dirtyAt;
+    const scan = await repoStatus(root, on, request, cx, () => this.isCurrent(context));
+    if (!scan) {
+      // Skipped for a background window: remember it, so refocus catches up.
+      if (this.isCurrent(context)) this.dirtyAt ||= Date.now() + 1;
+      return;
+    }
+    if (!this.isCurrent(context)) return;
+    this.lastStatus = scan.started;
+    this.watchAt = scan.watchAt;
+    this.pollAt = scan.watchAt + this.pollMs;
+    if (request.urgent && request.after > scan.started) this.catchUp = true;
+    if (scan.error) throw scan.error;
+    const status = await readStatus(git, scan.status);
+    if (!this.isCurrent(context)) return;
+    if (this.dirtyAt <= Math.min(dirtyAtStart, scan.started)) this.dirtyAt = 0;
+    this.storeStatus(root, on, status);
 
     if (this.mode === "sidebar") {
       await this.readSidebarState(git, context, cx);
@@ -164,17 +197,38 @@ export const gitMethods = {
   // Remote repositories rely on the poll: watchFolder is local only.
   watch(root, cx) {
     if (this.on || this.watched === root) return;
+    this.watchPending?.cancel();
     this.watched = root;
     cx.spawn(async (cx) => {
       try {
         while (this.watched === root) {
-          await watchFolder(root);
-          if (this.watched === root) this.refresh(cx);
+          this.watchPending = watchFolder(root);
+          const paths = await this.watchPending;
+          if (paths.length && this.watched === root) {
+            this.dirtyAt = Date.now() + 1;
+            this.refreshIfDue(cx);
+          }
         }
       } catch {
         if (this.watched === root) this.watched = null;
       }
     });
+  },
+
+  // Runs when the window refocuses, a watch batch arrives or the poll falls due; a background window runs nothing.
+  refreshIfDue(cx) {
+    if (!this.context || this.loading || this.busy || window()?.active === false) return;
+    const now = Date.now();
+    if (this.catchUp || (this.dirtyAt && now >= this.watchAt) || now >= this.pollAt) this.refresh(cx);
+  },
+
+  // Called every context poll: notes a refocus and asks for a catch-up scan when something may have changed.
+  trackWindow(cx) {
+    const active = window()?.active !== false;
+    const refocused = active && this.windowActive === false;
+    this.windowActive = active;
+    if (refocused && (this.dirtyAt || !this.watched)) this.catchUp = true;
+    this.refreshIfDue(cx);
   },
 
   resetCommits() {
@@ -350,7 +404,7 @@ export const gitMethods = {
       } finally {
         this.busy = false;
         this.operation = null;
-        this.refresh(cx);
+        this.refresh(cx, { fresh: true });
         cx.notify();
       }
     });

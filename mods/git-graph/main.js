@@ -2,7 +2,7 @@
 // Read only. graph/model.js builds the lanes, graph/reads.js runs Git, views/ draws.
 import { View, div } from "gpui-kit";
 import { v_flex, Scrollbar, v_virtual_list } from "gpui-base";
-import { exec, spaces, panes, focused, layout, watchFolder, shared, appHome, readTextFile, openOverlay } from "herdr";
+import { exec, spaces, panes, focused, layout, watchFolder, shared, appHome, readTextFile, openOverlay, window } from "herdr";
 import { READ_ONLY, PAGE_SIZE, readRoot, readGitDirs, readGraph, joinPages, refsChanged, readCommitDetail, readRepoName } from "./graph/reads.js";
 import { flatten } from "./graph/detail.js";
 import { pickLocation, modVisible } from "./graph/location.js";
@@ -39,6 +39,8 @@ function activeLocation() {
 }
 
 const onScreen = () => modVisible(layout(), "git-graph");
+// A window in the background runs no Git; null (no window, as in `herdr-app check`) counts as focused.
+const windowFocused = () => window()?.active !== false;
 
 export default class GitGraph extends View {
   init(_props, cx) {
@@ -67,13 +69,16 @@ export default class GitGraph extends View {
       } catch {}
     });
     this.visible = onScreen();
-    this.stale = false; // something changed while the panel was hidden
+    this.focused = windowFocused();
+    this.stale = false; // something changed while the panel was hidden or the window was in the background
     cx.timer.every(CONTEXT_POLL_MS, (cx) => {
       const visible = onScreen();
-      const wasHidden = !this.visible;
+      const focused = windowFocused();
+      const wasUnseen = !this.visible || !this.focused;
       this.visible = visible;
+      this.focused = focused;
       if (!visible) return;
-      if (wasHidden && this.stale) return this.refresh(cx);
+      if (wasUnseen && focused && this.stale) return this.refresh(cx);
       if (JSON.stringify(activeLocation()) !== this.context) this.refresh(cx);
     });
     // Local repositories are watched; only a remote one needs polling.
@@ -90,14 +95,19 @@ export default class GitGraph extends View {
       this.stale = true;
       return;
     }
+    const location = activeLocation();
+    const context = JSON.stringify(location);
+    // A repository switch loads at once; anything else waits for the window to come back.
+    if (context === this.context && !windowFocused()) {
+      this.stale = true;
+      return;
+    }
     this.stale = false;
     this.visible = true;
     if (this.loading) {
       this.again = true;
       return;
     }
-    const location = activeLocation();
-    const context = JSON.stringify(location);
     if (context !== this.context) {
       this.context = context;
       this.graph = EMPTY;

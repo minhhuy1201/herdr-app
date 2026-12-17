@@ -114,7 +114,7 @@ export const sidebarMethods = {
 
   // The `better-changes.refresh` key command.
   refreshAll(cx) {
-    this.refresh(cx);
+    this.refresh(cx, { fresh: true });
     if (this.tab === "commit") this.loadCommits(cx);
   },
 

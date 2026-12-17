@@ -68,6 +68,10 @@ class BetterChanges extends View {
     this.resetCommits();
     if (this.mode === "sidebar") this.initCommitBox(cx);
 
+    this.pollMs = STATUS_POLL_MS;
+    this.pollAt = 0;
+    this.watchAt = 0;
+    this.dirtyAt = 0;
     cx.timer.every(CONTEXT_POLL_MS, (cx) => this.follow(cx));
     this.applySettings(cx);
     cx.spawn(async (cx) => {
@@ -138,10 +142,8 @@ class BetterChanges extends View {
         this.diffLayout = settings.default.diff;
         setShared("better-changes.diff-layout", this.diffLayout);
       }
-      // A floor, so a bare number read as milliseconds cannot spin Git.
-      cx.timer.every(Math.max(1000, duration(settings.refresh.status, STATUS_POLL_MS)), (cx) =>
-        this.refresh(cx),
-      );
+      // A floor, so a bare number read as milliseconds cannot spin Git. follow() runs the poll.
+      this.pollMs = Math.max(1000, duration(settings.refresh.status, STATUS_POLL_MS));
       cx.notify();
     });
   }
@@ -167,6 +169,7 @@ class BetterChanges extends View {
       cx.notify();
     }
     if (this.contextKey() !== this.context) this.refresh(cx);
+    else this.trackWindow(cx);
     if (this.mode === "diff") {
       this.syncSelection(cx);
       if (this.root && this.path && this.shownFull !== this.fullFile()) this.loadDiff(cx);
@@ -182,7 +185,7 @@ class BetterChanges extends View {
       !this.busy
     ) {
       this.reload = reload.at;
-      this.refresh(cx);
+      this.refresh(cx, { fresh: true });
     }
   }
 }

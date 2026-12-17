@@ -7,15 +7,9 @@ const LOG_FORMAT = "--format=%H%x00%h%x00%an%x00%ae%x00%at%x00%s%x00%b%x1e";
 
 const lines = (text) => text.split("\n").filter(Boolean);
 
-export async function readStatus(git) {
-  const status = await git([
-    "status",
-    "--porcelain=v1",
-    "-z",
-    "--no-renames",
-    "--untracked-files=all",
-  ]);
-  if (status.code !== 0) throw Error(status.stderr || "Cannot read changes");
+// `status` is the result of the shared scan (git/scan.js).
+export async function readStatus(git, status) {
+  if (status?.code !== 0) throw Error(status?.stderr || "Cannot read changes");
 
   const staged = await git(["diff", "--cached", "--numstat", "-z", ...NO_HELPERS]);
   const unstaged = await git(["diff", "--numstat", "-z", ...NO_HELPERS]);
