@@ -18,6 +18,11 @@ export function parseMeta(stdout) {
   return out;
 }
 
+// `records` also lists background commands. Claude numbers those "b" and eight
+// more characters (undocumented), and they have no meta.json.
+const COMMAND_ID = /^b[0-9a-z]{8}$/;
+const COMMAND = { name: "Background task", icon: "mods/workspace-chrome/terminal.svg", tint: true };
+
 // One row per record, nested under its parent subagent when meta knows it. A
 // subagent waiting on its own subagent drops out of records; it stays as an idle
 // row while a descendant is listed, so the child doesn't jump up to the terminal.
@@ -32,7 +37,7 @@ export function recordRows(terminal, meta) {
       address: `${terminal.address}#${id}`,
       name: record?.title || meta[id]?.desc || id,
       status: record ? record.state : "idle",
-      program: terminal.program,
+      program: COMMAND_ID.test(id) && !meta[id] ? COMMAND : terminal.program,
       record: true,
       parent: parentId && rows.has(parentId) ? `${terminal.address}#${parentId}` : terminal.address,
     });
