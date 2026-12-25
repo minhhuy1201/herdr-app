@@ -33,3 +33,6 @@
 gpui-kit.d.ts
 herdr.d.ts
 jsconfig.json
+# Anthropic's artwork: kept on each machine, not published.
+/mods/better-sidebar/scenes/*.gif
+/mods/better-sidebar/icons/clawd.svg
