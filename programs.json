@@ -1,5 +1,5 @@
 {
   "programs": {
-    "claude": { "icon": "mods/better-sidebar/icons/claude-pixel.svg", "tint": false }
+    "claude": { "icon": "mods/better-sidebar/icons/clawd.svg", "tint": false }
   }
 }

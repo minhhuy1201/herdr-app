@@ -2,13 +2,16 @@
 // each space's tabs and agents under it, and Agents. With `combined: false` in the settings: the
 // two lists one above the other, as two blocks of this mod would draw them.
 import { v_flex, h_flex } from "gpui-base";
-import { agents, theme, setAgentOrder, window } from "herdr";
+import { agents, theme, setAgentOrder, settings, window } from "herdr";
 import { Spaces } from "./spaces.js";
 import { Agents } from "./agents.js";
 import { TEXT, Badge, Rail } from "./ui.js";
 import { headerInset } from "./traffic-lights.js";
+import { SCENES, Scene, nextScene } from "./scenes.js";
 
 const TABS = ["spaces", "agents"];
+const TAB_BAR = 40; // tabBar()'s height with its padding and margin.
+const SCENE_MS = 10 * 60 * 1000;
 
 export class Lists {
   init(props, cx) {
@@ -18,6 +21,29 @@ export class Lists {
     this.agents.init(props, cx);
     const saved = localStorage.getItem("lists.tab");
     this.tab = TABS.includes(saved) ? saved : "spaces";
+    const scene = localStorage.getItem("lists.scene");
+    this.scene = scene in SCENES ? scene : "space";
+    this.height = 0;
+    this.listHeight = null;
+    cx.timer.every(SCENE_MS, (cx) => this.changeScene(cx));
+  }
+
+  changeScene(cx) {
+    this.scene = nextScene(this.scene);
+    localStorage.setItem("lists.scene", this.scene);
+    cx.notify();
+  }
+
+  // Room under the list, once both it and the block have been measured. Measured sizes
+  // are on screen, zoom included; what a mod draws is scaled by zoom afterwards.
+  room() {
+    return this.listHeight === null ? 0 : Math.max(0, (this.height - this.listHeight) / settings().zoom - TAB_BAR);
+  }
+
+  measure(change, cx) {
+    const before = this.room();
+    change();
+    if (this.room() !== before) cx.notify();
   }
 
   pick(tab, cx) {
@@ -35,7 +61,13 @@ export class Lists {
       .min_h(0)
       .bg(t.chrome)
       .text_size(TEXT.body)
-      .on_size_change((size, cx) => this.spaces.resized(size, cx));
+      .relative()
+      .on_size_change((size, cx) => {
+        // The scene is drawn to the exact width.
+        if (size.width !== this.spaces.width) cx.notify();
+        this.spaces.resized(size, cx);
+        this.measure(() => (this.height = size.height), cx);
+      });
     this.spaces.under = null;
     this.spaces.above = null;
     // The rail has no room for tabs: both lists, as numbers.
@@ -85,9 +117,22 @@ export class Lists {
         return [nest([...before, last ? "└" : "├"], row), ...subs.map((s) => nest([...before, last ? "" : "│"], s))];
       });
     };
-    const body = this.spaces.body(t, false);
+    const body = this.spaces.body(t, false, (size, cx) =>
+      this.measure(() => (this.listHeight = size.height), cx),
+    );
     setAgentOrder(order);
-    return root.child(body);
+    root.child(body);
+    const room = this.room();
+    if (!room) return root;
+    return root.child(
+      Scene({
+        name: this.scene,
+        width: this.spaces.width / settings().zoom,
+        height: this.height / settings().zoom,
+        room,
+        onClick: (_e, cx) => this.changeScene(cx),
+      }),
+    );
   }
 
   // Tabs side by side from the left, the picked one filled.

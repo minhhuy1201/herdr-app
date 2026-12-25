@@ -35,3 +35,11 @@ test("a parent waiting on its child stays as an idle row named from meta", () =>
     ["t13#b2", "Fix", "working", "t13#a1"],
   ]);
 });
+
+test("a background command shows as a terminal, not as another Claude", () => {
+  const records = { byt4i40vx: { state: "working", title: "Run dev server" }, a1: { state: "working" } };
+  const [command, agent] = recordRows(terminal(records), { byt4i40vx: null, a1: { desc: "Scan" } });
+  assert.equal(command.program.name, "Background task");
+  assert.match(command.program.icon, /terminal\.svg$/);
+  assert.equal(agent.program.key, "claude");
+});

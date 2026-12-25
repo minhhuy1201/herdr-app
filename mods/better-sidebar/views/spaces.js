@@ -777,7 +777,13 @@ export class Spaces {
       .when(!collapsed, (el) => el.child("Spaces"));
   }
 
-  body(t, collapsed) {
+  // `onListSize` hears the height of the rows themselves, however tall the area is.
+  body(t, collapsed, onListSize) {
+    const rows = v_flex()
+      .id("spaces-rows")
+      .flex_none()
+      .children(this.above?.() ?? [])
+      .children(this.grouped(t, collapsed));
     return v_flex()
       .id("spaces-list")
       .flex_1()
@@ -789,7 +795,6 @@ export class Spaces {
         this.pressed = null;
         cx.notify();
       })
-      .children(this.above?.() ?? [])
-      .children(this.grouped(t, collapsed));
+      .child(onListSize ? rows.on_size_change(onListSize) : rows);
   }
 }

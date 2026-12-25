@@ -20,8 +20,8 @@ Only the files I own are tracked (see `.gitignore`). Herdr writes and rewrites e
 | `settings.json` | Settings both machines share: fonts, `github-dark` theme, telemetry off. Merged into the live file; zoom stays per machine. |
 | `sync.sh` | Copies the repo into `~/.config/herdr-app` (or `--reverse`). Tested by `tests/sync.test.sh`. |
 | `themes/github-dark.json` | The terminal and panel theme. |
-| `programs.json` | A pixel icon for Claude Code. |
-| `mods/better-sidebar/` | Spaces and agents in one sidebar: pixel sprites per space (wuxia themed, Alt-click to change), Claude Code subagents nested under their agent, git branch and PR status per space. |
+| `programs.json` | The Clawd icon for Claude Code. |
+| `mods/better-sidebar/` | Spaces and agents in one sidebar: pixel sprites per space (wuxia themed, Alt-click to change), Claude Code subagents nested under their agent, git branch and PR status per space, an animated Clawd scene in the room under the list (13 scenes, a new one every 10 minutes or on click). |
 | `mods/my-tabs/` | The tab bar: flat text tabs underlined in the accent color, and the side panel toggles. |
 | `mods/my-files/` | The Files panel, with Material file icons. |
 | `mods/better-changes/` | The Changes panel (read-only git status, diffs, commits), with Material file icons. |
@@ -63,6 +63,7 @@ herdr-app check mods/<name>
 ## Credits
 
 - Pixel sprite idea from [pilmokim/herdr-pixel-spaces](https://github.com/pilmokim/herdr-pixel-spaces) (Apache-2.0); the sprites are new.
+- The Clawd sprites are Anthropic's, from [claude.dev](https://claude.dev/), with no license stated, so git ignores them: copy `scenes/*.gif` and `icons/clawd.svg` by hand into `~/.config/herdr-app/mods/better-sidebar/` on each machine (`sync.sh` skips ignored files). Without them the scenes show only their dot backdrops, which are new, and Claude Code has no icon.
 - Claude Code subagent lookup from [h0ru5/herdr-agents-tree](https://github.com/h0ru5/herdr-agents-tree) (Apache-2.0).
 - File icons from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT); license in `icons/material/LICENSE.txt` of each mod that ships them.
 - The mods are clones of Herdr's shipped mods (Apache-2.0).
