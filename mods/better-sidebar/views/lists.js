@@ -10,7 +10,7 @@ import { headerInset } from "./traffic-lights.js";
 import { SCENES, Scene, nextScene } from "./scenes.js";
 
 const TABS = ["spaces", "agents"];
-const TAB_BAR = 40;
+const TAB_BAR = 40; // tabBar()'s height with its padding and margin.
 const SCENE_MS = 10 * 60 * 1000;
 
 export class Lists {
@@ -63,6 +63,8 @@ export class Lists {
       .text_size(TEXT.body)
       .relative()
       .on_size_change((size, cx) => {
+        // The scene is drawn to the exact width.
+        if (size.width !== this.spaces.width) cx.notify();
         this.spaces.resized(size, cx);
         this.measure(() => (this.height = size.height), cx);
       });

@@ -10,13 +10,13 @@ registerHooks({
       ? { url: "data:text/javascript,export const div=0,image=0;", shortCircuit: true }
       : next(name, context),
 });
-const { SCENES, nextScene } = await import("../views/scenes.js");
+const { BACKDROP, SCENES, nextScene, placement } = await import("../views/scenes.js");
 
 const file = (name) => new URL(`../scenes/${name}`, import.meta.url);
 
 test("every scene has a backdrop, and its sprite is the size it claims", () => {
-  for (const [name, { size }] of Object.entries(SCENES)) {
-    assert.ok(existsSync(file(`${name}.png`)), name);
+  for (const [name, { size, backdrop = name }] of Object.entries(SCENES)) {
+    assert.ok(existsSync(file(`${backdrop}.png`)), name);
     if (!existsSync(file(`${name}.gif`))) continue; // Git ignores the sprites.
     const gif = readFileSync(file(`${name}.gif`));
     assert.deepEqual([gif.readUInt16LE(6) / 6, gif.readUInt16LE(8) / 6], size, name);
@@ -31,4 +31,12 @@ test("clicking through visits every scene and comes back", () => {
     name = nextScene(name);
   } while (name !== "space");
   assert.equal(seen.size, Object.keys(SCENES).length);
+});
+
+test("the backdrop covers a block of any height, floor to top", () => {
+  for (const height of [300, 900, 1800, 2000, 2200, 2800, 4000]) {
+    const { floor, scale } = placement(height);
+    assert.ok(floor <= BACKDROP.below * scale, `${height}: gap at the bottom`);
+    assert.ok(height - floor <= (BACKDROP.height - BACKDROP.below) * scale + 1, `${height}: gap at the top`);
+  }
 });

@@ -63,7 +63,7 @@ herdr-app check mods/<name>
 ## Credits
 
 - Pixel sprite idea from [pilmokim/herdr-pixel-spaces](https://github.com/pilmokim/herdr-pixel-spaces) (Apache-2.0); the sprites are new.
-- The Clawd sprites are Anthropic's, from [claude.dev](https://claude.dev/), with no license stated, so git ignores them: copy `mods/better-sidebar/scenes/*.gif` and `mods/better-sidebar/icons/clawd.svg` between machines by hand. Without them the scenes show only their dot backdrops, which are new, and Claude Code has no icon.
+- The Clawd sprites are Anthropic's, from [claude.dev](https://claude.dev/), with no license stated, so git ignores them: copy `scenes/*.gif` and `icons/clawd.svg` by hand into `~/.config/herdr-app/mods/better-sidebar/` on each machine (`sync.sh` skips ignored files). Without them the scenes show only their dot backdrops, which are new, and Claude Code has no icon.
 - Claude Code subagent lookup from [h0ru5/herdr-agents-tree](https://github.com/h0ru5/herdr-agents-tree) (Apache-2.0).
 - File icons from [Material Icon Theme](https://github.com/material-extensions/vscode-material-icon-theme) (MIT); license in `icons/material/LICENSE.txt` of each mod that ships them.
 - The mods are clones of Herdr's shipped mods (Apache-2.0).
